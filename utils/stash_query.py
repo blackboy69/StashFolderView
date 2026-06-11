@@ -184,7 +184,7 @@ def find_subdirectory_by_id(folder_id=None):
             "query": f"""
                     mutation {{
                       querySQL(
-                        sql: \"SELECT id, path, parent_folder_id FROM folders WHERE parent_folder_id = {folder_id};\"
+                        sql: \"SELECT id, path, parent_folder_id FROM folders WHERE parent_folder_id = {int(folder_id)};\"
                       ) {{
                         columns
                         rows
@@ -219,7 +219,7 @@ def find_file_id_by_folder_id(folder_id, limit, offset):
         "query": f"""
                     mutation {{
                       querySQL(
-                        sql: \"SELECT id FROM files WHERE parent_folder_id = {folder_id} LIMIT {limit} OFFSET {offset};\"
+                        sql: \"SELECT id FROM files WHERE parent_folder_id = {int(folder_id)} LIMIT {int(limit)} OFFSET {int(offset)};\"
                       ) {{
                         columns
                         rows
@@ -241,7 +241,7 @@ def find_file_num_by_folder_id(folder_id):
         "query": f"""
                     mutation {{
                       querySQL(
-                        sql: \"SELECT COUNT(*) FROM files WHERE parent_folder_id = {folder_id};\"
+                        sql: \"SELECT COUNT(*) FROM files WHERE parent_folder_id = {int(folder_id)};\"
                       ) {{
                         columns
                         rows
@@ -262,7 +262,7 @@ def find_image_id_or_scene_id_by_file_id(file_id):
         "query": f"""
                     mutation {{
                       querySQL(
-                        sql: \"SELECT image_id FROM images_files WHERE file_id = {file_id} ;\"
+                        sql: \"SELECT image_id FROM images_files WHERE file_id = {int(file_id)} ;\"
                       ) {{
                         columns
                         rows
@@ -274,7 +274,7 @@ def find_image_id_or_scene_id_by_file_id(file_id):
         "query": f"""
                     mutation {{
                       querySQL(
-                        sql: \"SELECT scene_id FROM scenes_files WHERE file_id = {file_id};\"
+                        sql: \"SELECT scene_id FROM scenes_files WHERE file_id = {int(file_id)};\"
                       ) {{
                         columns
                         rows

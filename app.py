@@ -13,7 +13,7 @@ from utils.folder_db_query import folder_status_process, init_db
 
 # v3
 app = Flask(__name__)
-app.secret_key = 'stash-folder-view'
+app.secret_key = os.environ.get('SECRET_KEY', os.urandom(24))
 base_url = paras.base_url
 jump_url = paras.jump_url
 username = paras.username
@@ -35,11 +35,11 @@ headers = {
 }
 # 初始化SQLAlchemy
 db = SQLAlchemy(app)
-app.debug = True
+app.debug = os.environ.get('FLASK_DEBUG', 'False').lower() in ['true', '1', 't']
 
 init_db()
 
-@app.route('/image/<path:image_id>')
+@app.route('/image/<image_id>')
 def get_image(image_id):
     # 图片的外部URL
     full_url = base_url + f"image/{image_id}/thumbnail"
@@ -54,7 +54,7 @@ def get_image(image_id):
         return "Failed to retrieve images", 404
 
 
-@app.route('/big_image/<path:image_id>')
+@app.route('/big_image/<image_id>')
 def get_big_image(image_id):
     # 图片的外部URL
     full_url = base_url + f"image/{image_id}/image"
@@ -69,7 +69,7 @@ def get_big_image(image_id):
         return "Failed to retrieve images", 404
 
 
-@app.route('/scene/<path:scene_id>')
+@app.route('/scene/<scene_id>')
 def get_scene(scene_id):
     # 图片的外部URL
     full_url = base_url + f"scene/{scene_id}/screenshot"
@@ -213,11 +213,19 @@ def update_file_like_status():
 
     if is_video == "True":
         payload = {
-            "query": "mutation { sceneUpdate(input: {id: " + file_id + ", rating100: " + rating + "}){rating100}}",
+            "query": "mutation sceneUpdate($id: ID!, $rating: Int) { sceneUpdate(input: {id: $id, rating100: $rating}){rating100}}",
+            "variables": {
+                "id": file_id,
+                "rating": int(rating)
+            }
         }
     else:
         payload = {
-            "query": "mutation { imageUpdate(input: {id: " + file_id + ", rating100: " + rating + "}){rating100}}",
+            "query": "mutation imageUpdate($id: ID!, $rating: Int) { imageUpdate(input: {id: $id, rating100: $rating}){rating100}}",
+            "variables": {
+                "id": file_id,
+                "rating": int(rating)
+            }
         }
 
     # 发起GraphQL请求
@@ -384,5 +392,5 @@ if __name__ != '__main__':
 
 # 启动Flask应用
 if __name__ == '__main__':
-    # app.debug = True
+    # app.debug = os.environ.get('FLASK_DEBUG', 'False').lower() in ['true', '1', 't']
     app.run(host='0.0.0.0', port=8000)
