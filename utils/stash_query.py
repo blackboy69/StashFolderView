@@ -1,6 +1,7 @@
 import sqlite3
 import requests
 import os
+import re
 
 import paras
 
@@ -13,6 +14,11 @@ headers = {
     'ApiKey': api_key,
 }
 
+def sanitize_id(id_val):
+    id_str = str(id_val)
+    if not re.match(r'^[a-zA-Z0-9\-]+$', id_str):
+        raise ValueError("Invalid ID format")
+    return id_str
 
 def find_images_by_rating(page, per_page, ):
     json = {
@@ -184,7 +190,7 @@ def find_subdirectory_by_id(folder_id=None):
             "query": f"""
                     mutation {{
                       querySQL(
-                        sql: \"SELECT id, path, parent_folder_id FROM folders WHERE parent_folder_id = {int(folder_id)};\"
+                        sql: \"SELECT id, path, parent_folder_id FROM folders WHERE parent_folder_id = '{sanitize_id(folder_id)}';\"
                       ) {{
                         columns
                         rows
@@ -219,7 +225,7 @@ def find_file_id_by_folder_id(folder_id, limit, offset):
         "query": f"""
                     mutation {{
                       querySQL(
-                        sql: \"SELECT id FROM files WHERE parent_folder_id = {int(folder_id)} LIMIT {int(limit)} OFFSET {int(offset)};\"
+                        sql: \"SELECT id FROM files WHERE parent_folder_id = '{sanitize_id(folder_id)}' LIMIT {int(limit)} OFFSET {int(offset)};\"
                       ) {{
                         columns
                         rows
@@ -241,7 +247,7 @@ def find_file_num_by_folder_id(folder_id):
         "query": f"""
                     mutation {{
                       querySQL(
-                        sql: \"SELECT COUNT(*) FROM files WHERE parent_folder_id = {int(folder_id)};\"
+                        sql: \"SELECT COUNT(*) FROM files WHERE parent_folder_id = '{sanitize_id(folder_id)}';\"
                       ) {{
                         columns
                         rows
@@ -262,7 +268,7 @@ def find_image_id_or_scene_id_by_file_id(file_id):
         "query": f"""
                     mutation {{
                       querySQL(
-                        sql: \"SELECT image_id FROM images_files WHERE file_id = {int(file_id)} ;\"
+                        sql: \"SELECT image_id FROM images_files WHERE file_id = '{sanitize_id(file_id)}' ;\"
                       ) {{
                         columns
                         rows
@@ -274,7 +280,7 @@ def find_image_id_or_scene_id_by_file_id(file_id):
         "query": f"""
                     mutation {{
                       querySQL(
-                        sql: \"SELECT scene_id FROM scenes_files WHERE file_id = {int(file_id)};\"
+                        sql: \"SELECT scene_id FROM scenes_files WHERE file_id = '{sanitize_id(file_id)}';\"
                       ) {{
                         columns
                         rows
